@@ -1,0 +1,33 @@
+command: ["uvicorn", "server.app:app", "--host", "0.0.0.0"]
+
+env:
+  # ENV=production tells the app to use the service principal's OAuth
+  # credentials (auto-injected by Databricks Apps) instead of a PAT.
+  - name: ENV
+    value: production
+
+  # Your Databricks workspace URL.
+  - name: DATABRICKS_HOST
+    value: "https://YOUR-WORKSPACE.cloud.databricks.com"
+
+  # Unity Catalog target. These must match the `uc` block in config/app.json.
+  # scripts/setup.py creates them and grants the app's service principal.
+  - name: CATALOG
+    value: genai_chat
+  - name: SCHEMA
+    value: app
+  - name: UPLOADS_VOLUME
+    value: uploads
+  - name: EXPORTS_VOLUME
+    value: exports
+  - name: HISTORY_TABLE
+    value: chat_history
+
+  # Serverless SQL warehouse id (used for PDF parsing + history reads/writes).
+  - name: WAREHOUSE_ID
+    value: "YOUR_WAREHOUSE_ID"
+
+  # Comma-separated emails that may see all users' history. Leave empty
+  # for the default (every user sees only their own conversations).
+  - name: STEWARD_EMAILS
+    value: ""

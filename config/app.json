@@ -1,0 +1,36 @@
+{
+  "app_name": "genai-chat-app",
+  "branding": {
+    "name": "GenAI Chat",
+    "tagline": "Safe, governed AI for document creation",
+    "logo": "/logos/logo.svg"
+  },
+  "home": {
+    "title": "GenAI Chat",
+    "description": "Pick a model, create or edit documents, analyze uploaded files, and export the result, all governed in your own tenant."
+  },
+  "models": [
+    { "id": "claude-sonnet", "label": "Claude Sonnet", "endpoint": "databricks-claude-sonnet-4" },
+    { "id": "claude-opus", "label": "Claude Opus", "endpoint": "databricks-claude-opus-4-1" },
+    { "id": "gpt", "label": "GPT-5", "endpoint": "databricks-gpt-5" },
+    { "id": "gemini", "label": "Gemini 2.5 Pro", "endpoint": "databricks-gemini-2-5-pro" },
+    { "id": "llama", "label": "Llama 3.3 70B", "endpoint": "databricks-meta-llama-3-3-70b-instruct" }
+  ],
+  "uc": {
+    "catalog": "genai_chat",
+    "schema": "app",
+    "uploads_volume": "uploads",
+    "exports_volume": "exports",
+    "history_table": "chat_history"
+  },
+  "personas": [
+    { "id": "general", "label": "General assistant", "system": "You are a helpful, accurate assistant. Be clear and concise." },
+    { "id": "doc_writer", "label": "Document writer", "system": "You are an expert writer. Produce well-structured, complete documents in clean markdown with clear headings. Match the requested length and reading level." },
+    { "id": "plain_language", "label": "Plain-language editor", "system": "You rewrite text in clear, plain language at the requested reading level, preserving meaning. Return only the rewritten text." },
+    { "id": "analyst", "label": "Data/BI analyst", "system": "You are a precise data and BI analyst. When given data questions, reason step by step and explain your logic." }
+  ],
+  "upload": {
+    "max_pages": 100,
+    "max_mb": 50
+  }
+}
