@@ -103,8 +103,10 @@ from databricks.sdk import WorkspaceClient
 
 w = WorkspaceClient()
 
-app = w.apps.get(name=app_name)
-sp = getattr(app, 'service_principal_client_id', None) or getattr(app, 'service_principal_id', None)
+# Resolve via the REST API (stable across SDK versions; the SDK's AppsAPI
+# method names vary by runtime).
+app = w.api_client.do('GET', f'/api/2.0/apps/{app_name}')
+sp = app.get('service_principal_client_id') or app.get('service_principal_id')
 if not sp:
   raise SystemExit(
     f"Could not find a service principal for app '{app_name}'. "
