@@ -24,27 +24,18 @@ export, saved per-user history, and per-model access control."
 
 ## Quick deploy
 
+You deploy this **entirely inside Databricks, in your browser, no command line**.
 Full plain-language, step-by-step guide is in **[`DEPLOY.md`](DEPLOY.md)** (written
 to assume you've never deployed a Databricks App before). Short version:
 
-```bash
-# 1. Clone
-git clone <this-repo-url> genai-chat
-cd genai-chat
+1. **Workspace -> Create -> Git folder** , paste this repo's URL to pull the code into your workspace.
+2. **Edit `config/app.json`** (branding, models, personas) and **`app.yaml`** (workspace URL, warehouse id) right in the workspace editor.
+3. **Compute -> Apps -> Create app -> Create a custom app** , point it at that folder and Deploy. This auto-creates the app's service principal.
+4. Open **`scripts/setup_notebook`** in the Git folder, set the `app_name` widget, and **Run all** , it creates the Unity Catalog objects and grants the app's service principal.
+5. **Redeploy** the app and open its URL.
 
-# 2. Edit config/app.json (branding, models, personas) and app.yaml (workspace, warehouse)
-
-# 3. Create the app, then provision + grant Unity Catalog resources
-databricks apps create genai-chat -p myprofile
-python scripts/setup.py --app-name genai-chat -p myprofile
-
-# 4. Upload the code and deploy
-databricks sync . /Workspace/Users/YOUR_EMAIL/genai-chat -p myprofile
-databricks apps deploy genai-chat --source-code-path /Workspace/Users/YOUR_EMAIL/genai-chat -p myprofile
-```
-
-A prebuilt frontend is committed under `client/out`, so you only need Node.js if
-you change the UI.
+A prebuilt frontend is committed under `client/out`, so there's nothing to build.
+Prefer automation? There's an optional CLI path at the end of [`DEPLOY.md`](DEPLOY.md).
 
 ## Customizing (no coding needed)
 
