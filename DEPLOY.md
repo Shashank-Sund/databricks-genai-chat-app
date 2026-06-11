@@ -99,11 +99,49 @@ at the model-endpoint level, with no app change.
 Follow the click-by-click guide: **[Databricks AI Gateway Setup Guide](https://github.com/Shashank-Sund/databricks-ai-gateway-setup-guide)**.
 Enable it on each model endpoint your app uses.
 
-## Access control (who can use what)
+## Identity, access, and onboarding (read this)
 
-- **Who can open the app:** on the app page, go to **Permissions** and grant **Can Use** to the workspace **groups** who should have access.
-- **Who can use which model:** set **CAN QUERY** on each model serving endpoint for the right groups. A user who isn't allowed a model is blocked automatically.
-- **Chat history is private per user** automatically , each person only ever sees their own conversations.
+### How the app knows who the user is
+Automatically, via Databricks SSO. When someone opens the app URL they're already
+signed in to Databricks, and Databricks Apps forwards their identity to the app
+(the `x-forwarded-email` header). There is **no separate login screen and no user
+list to maintain inside the app.** That identity is what keeps each person's chat
+history private (everyone sees only their own conversations).
+
+The app calls the models and reads/writes data using the **app's own service
+principal**, not the end user's credentials. So a business user does not need any
+direct grant on the catalog, tables, or model endpoints, the service principal
+(granted by `setup_notebook`) handles all of that.
+
+### Do you need to set up Unity Catalog groups first?
+No app-specific groups are required. You use whatever workspace users/groups you
+already have. The only mandatory access setup is:
+- The **service principal grants**, done automatically by `scripts/setup_notebook`.
+- The **serving endpoints** must be query-able by the service principal. The
+  built-in Databricks foundation-model endpoints are query-able by default, so
+  normally there's nothing to do. Only a custom or external endpoint would need a
+  `CAN QUERY` grant to the app's service principal.
+
+### How business users get access (and get onboarded)
+1. The person must be a **user in your workspace** (normally provisioned from your
+   identity provider via SSO/SCIM, this is your existing Databricks setup, not
+   something the app manages).
+2. On the app's page, go to **Permissions** and grant **Can Use** to the user or,
+   better, to a **group** of business users.
+3. Send them the app URL. The first time they click it, SSO signs them in and
+   they can use it immediately. History and personal state are created on first
+   use. **There is no per-user setup.**
+
+That's the whole onboarding flow: grant `Can Use` to a group, share the link.
+
+### Restricting which models a user sees (optional)
+This is **not** done with endpoint permissions (the service principal makes the
+calls, so endpoint ACLs don't gate individual users). Instead, add an
+`allowed_groups` list to a model in `config/app.json` (see "Customizing" above).
+Only users in those workspace groups see and can use that model. This requires
+**user authorization enabled** on the app so the app can read the user's groups,
+and it **fails open** if it can't (the model is shown rather than hidden), so a
+misconfiguration never locks anyone out.
 
 ---
 
